@@ -2142,7 +2142,19 @@ function buildWindyUrl() {
   return 'https://embed.windy.com/embed2.html?' + params.join('&');
 }
 
+/** Khung bản đồ không được tự cuộn (iframe Windy nhận focus có thể đẩy thanh chọn chế độ khuất mất trên WebView cũ). */
+let mapCardScrollGuard = false;
+function guardMapCardScroll() {
+  if (mapCardScrollGuard) return;
+  mapCardScrollGuard = true;
+  ['#mapCard', '#mapCard .map-stage', '#windyWrap'].forEach((sel) => {
+    const el = $<HTMLElement>(sel);
+    if (el) el.addEventListener('scroll', () => { if (el.scrollTop || el.scrollLeft) { el.scrollTop = 0; el.scrollLeft = 0; } }, { passive: true });
+  });
+}
+
 function ensureWindy() {
+  guardMapCardScroll();
   const frame = $<HTMLIFrameElement>('#windyFrame');
   if (!frame) return;
   const src = buildWindyUrl();
